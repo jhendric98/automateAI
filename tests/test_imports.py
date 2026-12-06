@@ -7,5 +7,3 @@ def test_version_present() -> None:
 
     assert isinstance(automateai.__version__, str)
     assert automateai.__version__ != ""
-
-

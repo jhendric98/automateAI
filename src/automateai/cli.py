@@ -1,10 +1,8 @@
 import sys
-from typing import Optional
 
 import typer
 
 from . import __version__
-
 
 app = typer.Typer(help="automateai command-line interface")
 
@@ -24,7 +22,7 @@ def _launch_streamlit_app() -> None:
             "Streamlit is not installed. Install app extras: `pip install automateai[app]`",
             err=True,
         )
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
 
     # Execute: streamlit run -m automateai.app
     sys.argv = ["streamlit", "run", "-m", "automateai.app"]
@@ -37,8 +35,6 @@ def run_app() -> None:
     _launch_streamlit_app()
 
 
-def main(argv: Optional[list[str]] = None) -> None:
+def main(argv: list[str] | None = None) -> None:
     """Entrypoint for console_scripts."""
     app()
-
-
