@@ -11,15 +11,15 @@ Refactored from the original demo application. Provides functions for:
 from __future__ import annotations
 
 import hashlib
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 
 def _lazy_imports() -> tuple[Any, ...]:  # pragma: no cover - trivial import wrapper
     # Import heavy deps lazily to keep library import light
-    from qdrant_client import QdrantClient
-    from qdrant_client.models import Distance, VectorParams, PointStruct
-    from fastembed import TextEmbedding
     import tiktoken
+    from fastembed import TextEmbedding
+    from qdrant_client import QdrantClient
+    from qdrant_client.models import Distance, PointStruct, VectorParams
 
     return QdrantClient, Distance, VectorParams, PointStruct, TextEmbedding, tiktoken
 
@@ -92,7 +92,7 @@ def process_uploaded_file(uploaded_file) -> str:
     return ""
 
 
-def chunk_text(text: str, chunk_size: int = 500, chunk_overlap: int = 50) -> List[str]:
+def chunk_text(text: str, chunk_size: int = 500, chunk_overlap: int = 50) -> list[str]:
     """Split text into overlapping chunks using tiktoken."""
     *_, tiktoken = _lazy_imports()
 
@@ -102,7 +102,7 @@ def chunk_text(text: str, chunk_size: int = 500, chunk_overlap: int = 50) -> Lis
         encoding = tiktoken.get_encoding("cl100k_base")
 
     tokens = encoding.encode(text)
-    chunks: List[str] = []
+    chunks: list[str] = []
 
     for i in range(0, len(tokens), chunk_size - chunk_overlap):
         chunk_tokens = tokens[i : i + chunk_size]
@@ -112,7 +112,7 @@ def chunk_text(text: str, chunk_size: int = 500, chunk_overlap: int = 50) -> Lis
     return chunks
 
 
-def generate_embeddings(embedding_model, texts: List[str]) -> List[List[float]]:
+def generate_embeddings(embedding_model, texts: list[str]) -> list[list[float]]:
     """Generate embeddings for text chunks using provided embedding model."""
     embeddings = list(embedding_model.embed(texts))
     return embeddings
@@ -121,8 +121,8 @@ def generate_embeddings(embedding_model, texts: List[str]) -> List[List[float]]:
 def store_in_qdrant(
     qdrant_client,
     collection_name: str,
-    chunks: List[str],
-    embeddings: List[List[float]],
+    chunks: list[str],
+    embeddings: list[list[float]],
     filename: str,
     file_id: str,
 ) -> int:
@@ -130,7 +130,7 @@ def store_in_qdrant(
     _, _, _, PointStruct, _, _ = _lazy_imports()
 
     points = []
-    for idx, (chunk, embedding) in enumerate(zip(chunks, embeddings)):
+    for idx, (chunk, embedding) in enumerate(zip(chunks, embeddings, strict=False)):
         point_id = hashlib.md5(f"{file_id}_{idx}".encode()).hexdigest()
         points.append(
             PointStruct(
@@ -155,14 +155,14 @@ def search_similar_chunks(
     embedding_model,
     query: str,
     limit: int = 5,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Search for similar chunks in Qdrant and return payload with scores."""
     query_embedding = list(embedding_model.embed([query]))[0]
     search_results = qdrant_client.search(
         collection_name=collection_name, query_vector=query_embedding, limit=limit
     )
 
-    results: List[Dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
     for result in search_results:
         results.append(
             {
@@ -211,5 +211,3 @@ __all__ = [
     "search_similar_chunks",
     "delete_file_from_qdrant",
 ]
-
-
