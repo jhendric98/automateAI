@@ -37,7 +37,7 @@ Thumbs.db
 
 # Application specific
 *.log
-system_prompts.json
+/system_prompts.json
 
 # Streamlit
 .streamlit/ 
